@@ -236,6 +236,22 @@ shards by row count from `__TABLES__` with `--maximum_bytes_billed`. Views are n
 
 Conventional commits are required — release-please derives versions and CHANGELOG from them.
 
+## Dependency updates
+
+Renovate (`.github/renovate.json`) is the only bot that opens dependency update PRs. Dependabot security updates
+are turned off in the repository settings. A PR authored by `app/dependabot` means that setting was turned back on
+— it happened once between August and October 2026 — so turn it off again
+(`gh api -X DELETE repos/lacolaco/contributors-img/automated-security-fixes`) before closing those PRs, or
+Dependabot reopens them.
+
+- **Keep Dependabot alerts and the dependency graph enabled.** Renovate's `vulnerabilityAlerts` reads GitHub's
+  alerts; turning them off does not move security PRs to another path, it silently stops them.
+- Dependabot raises a package only to the lowest version that fixes a single advisory, so merging its PR can leave
+  the alert open (#1663 did, for `golang.org/x/crypto`).
+- A Renovate security PR is injected with `force:` and overrides every `packageRules` entry; its defaults
+  `schedule: []` and `minimumReleaseAge: null` also bypass the weekly schedule and the 5-day release age. It is
+  opened even for Angular, which the `ng-update` preset otherwise disables (#1670 did).
+
 ## Conventions
 
 `.github/copilot-instructions.md` also exists, but do not adopt it wholesale. Its coding rules hold (English
